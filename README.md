@@ -1,29 +1,27 @@
 # Rscripts → Discord launch alerts
 
-Polls the official Rscripts API every five minutes and posts a rich Discord embed for newly listed scripts matching:
-- `sort=newest`
-- `noKeySystem=true`
-- `verifiedOnly=true`
+This repository contains the Cloudflare Worker for one-minute polling of the Rscripts API.
 
-The first run creates a baseline and **does not announce old listings**. Later runs announce only unseen script IDs.
-
-## Requirements
-- A Rscripts API key from https://rscripts.net/dashboard/api
-- A Discord channel webhook URL
-- A public GitHub repository with GitHub Actions enabled
-
-## Setup
-1. Add the two repository secrets listed below under **Settings → Secrets and variables → Actions**:
+## Cloudflare setup (one-time)
+1. Create a free account at https://dash.cloudflare.com/ and open **Workers & Pages**.
+2. Create a Worker named `rscripts-discord-alerts`.
+3. Replace its starter code with the complete contents of `cloudflare-worker.js` in this repository, then deploy.
+4. In the Worker, open **Settings → Bindings** and add a **KV namespace** binding:
+   - Variable name: `RSCRIPTS_STATE`
+   - Create a new namespace, for example `rscripts-alert-state`.
+5. In **Settings → Variables and Secrets**, add these as encrypted secrets:
    - `RSCRIPTS_API_KEY` — your Rscripts API key
    - `DISCORD_WEBHOOK_URL` — your Discord channel webhook URL
-2. Open **Actions**, enable workflows if GitHub asks, and run **Rscripts Discord Alerts** once using **Run workflow**. This initializes the baseline without posting old listings.
-3. The scheduled workflow then checks every five minutes.
+6. Open **Settings → Triggers → Cron Triggers**, add the expression `* * * * *`, and save.
+7. Check **Logs** after the next minute. The first execution initializes the baseline without sending old listings.
 
-## Cost and reliability
-- GitHub-hosted Actions runs in the cloud; your computer does not need to stay on.
-- Standard GitHub-hosted runner usage is free for public repositories.
-- GitHub may delay scheduled runs during high load. Public-repository schedules can be disabled after 60 days without repository activity; check the Actions page periodically.
-- Rscripts requires an API key for all `/v1` endpoints. API key availability/pricing is controlled by Rscripts.
-- This is polling, not a guaranteed real-time feed; alerts may arrive several minutes after publication.
+## Behavior
+- Checks every minute using Cloudflare Cron Triggers.
+- Sends rich Discord embeds for newly listed verified, keyless scripts.
+- Stores seen IDs in Cloudflare KV to prevent duplicates.
+- Does not need your phone or computer to remain online.
 
-Never put either secret in source code or share it in chat.
+## Free-plan notes
+Cloudflare Workers Free currently allows 100,000 requests per day and supports Cron Triggers. This Worker makes one scheduled request per minute (1,440/day), plus the Rscripts API and Discord requests. Cloudflare can change plan limits; confirm current limits in its dashboard.
+
+Never commit API keys or webhook URLs to this repository. Store them as encrypted Worker secrets.
