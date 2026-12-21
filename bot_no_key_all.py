@@ -94,7 +94,7 @@ def discord_embed(script: dict) -> dict:
 
 def main() -> int:
     api_key = required_env("RSCRIPTS_API_KEY")
-    webhook = required_env("DISCORD_WEBHOOK_URL")
+    webhook = required_env("DISCORD_WEBHOOK_URL_ALL")
     state = load_state()
     seen = set(state["ids"])
 
