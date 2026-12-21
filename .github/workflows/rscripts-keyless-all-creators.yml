@@ -31,7 +31,7 @@ jobs:
       - name: Check Rscripts and notify Discord
         env:
           RSCRIPTS_API_KEY: ${{ secrets.RSCRIPTS_API_KEY }}
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_WEBHOOK_URL_ALL: ${{ secrets.DISCORD_WEBHOOK_URL_ALL }}
         run: python bot_no_key_all.py
 
       - name: Save duplicate-protection state
